@@ -88,21 +88,37 @@ function agregarUsuario(event) {
 
     if (hayError) return;
 
-    alert("¡Registro exitoso!\n" +
-          "Usuario registrado: " + nombre + 
-          "\nMatrícula: " + matricula + 
-          "\nEmail: " + email + 
-          "\nCarrera: " + carrera);
-
-    formularioAgregar.reset();
+    fetch('agregar.php', {
+        method: 'POST',
+        body: datos
+    })
+    .then(function(res) {
+        return res.json();
+    })
+    .then(function(data) {
+        if (data === "correcto") {
+            alert("¡Registro exitoso!\n" +
+                  "Usuario registrado: " + nombre + 
+                  "\nMatrícula: " + matricula + 
+                  "\nEmail: " + email + 
+                  "\nCarrera: " + carrera);
+            formularioAgregar.reset();
+        } else {
+            mostrarError('email', 'err-email', 'No se pudo completar el registro. Verifica tus datos.');
+        }
+    })
+    .catch(function(error) {
+        console.error(error);
+        mostrarError('email', 'err-email', 'Error de conexión con el servidor.');
+    });
 }
 
 function autenticarUsuario(event) {
     event.preventDefault();
     limpiarErrores();
 
-    var formularioAutentificar = document.getElementById('loginForm');
-    var datos = new FormData(formularioAutentificar);
+    var formularioAutenticar = document.getElementById('loginForm');
+    var datos = new FormData(formularioAutenticar);
 
     var usuario = datos.get('loginUser') ? datos.get('loginUser').trim() : '';
     var password = datos.get('loginPassword') ? datos.get('loginPassword').trim() : '';
@@ -128,8 +144,26 @@ function autenticarUsuario(event) {
 
     if (hayError) return;
 
-    alert("¡Inicio de sesión correcto!\n" +
-          "Usuario: " + usuario);
-
-    formularioAutentificar.reset();
+    fetch('autenticar.php', {
+        method: 'POST',
+        body: datos
+    })
+    .then(function(res) {
+        return res.json();
+    })
+    .then(function(data) {
+        if (data === "Correcto") {
+            alert("¡Inicio de sesión correcto!\n" +
+                  "Usuario: " + usuario);
+            formularioAutenticar.reset();
+        } else if (data === "Error1") {
+            mostrarError('loginPassword', 'err-loginPassword', 'Verifica tu usuario o contraseña.');
+        } else {
+            mostrarError('loginPassword', 'err-loginPassword', 'Usuario o contraseña incorrectos.');
+        }
+    })
+    .catch(function(error) {
+        console.error(error);
+        mostrarError('loginPassword', 'err-loginPassword', 'Error de conexión con el servidor.');
+    });
 }
